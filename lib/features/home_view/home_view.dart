@@ -73,7 +73,7 @@ class HomeView extends GetView<HomeController> {
                       itemBuilder: (context, index){
                       final item = controller.HistoryCardModel[index];
                     return HistoryCard(
-                      dotColor: item.dotColor,
+                      dotColor: "0xff10C89F",
                       title: item.title,
                       description: item.description,
                       date: item.date,

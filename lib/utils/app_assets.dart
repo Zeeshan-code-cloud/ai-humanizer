@@ -6,4 +6,5 @@ class AppAssets {
   static final String homeCard2 = "assets/images/home_screen_card2.png";
   static final String homeCard3 = "assets/images/home_screencard3.png";
   static final String subscribtionImage = "assets/images/subscribtion.png";
+  static final String emptyBox = "assets/images/empty_box.png";
 }

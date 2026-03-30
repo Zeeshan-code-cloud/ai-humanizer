@@ -1,5 +1,7 @@
 
 
+import 'dart:convert';
+
 import 'package:ai_humanizer/core/services/network_services/end_points.dart';
 
 import 'api_client_config.dart';
@@ -9,7 +11,7 @@ class GeminiService {
   ApiClient(baseUrl: EndPoints.baseUrl);
 
   String get _endpoint =>
-      "gemini-1.5-flash:generateContent?key=${EndPoints.apiKey}";
+      "gemini-2.5-pro:generateContent?key=${EndPoints.apiKey}";
 
   ///  Core Generator (Private)
   Future<String> _generate(String prompt) async {
@@ -30,9 +32,13 @@ class GeminiService {
   }
 
   ///  Humanizer Method (Main Feature)
-  Future<String> humanizeText(String text) async {
+  Future<Map<String, dynamic>> humanizeText(String text) async {
     final prompt = """
 Rewrite the following text in a natural, human-like tone.
+
+Also analyze and return:
+1. AI score (0 to 1, where lower = more human)
+2. Improvement percentage (0 to 100)
 
 Guidelines:
 - Make it conversational and engaging
@@ -40,10 +46,29 @@ Guidelines:
 - Keep original meaning same
 - Improve readability
 
+Return ONLY in JSON format:
+{
+  "text": "humanized text",
+  "score": 0.0,
+  "improvement": 0
+}
+
 Text:
 $text
 """;
 
-    return await _generate(prompt);
+    final response = await _generate(prompt);
+
+    try {
+      /// Clean response (important )
+      final cleaned = response
+          .replaceAll("```json", "")
+          .replaceAll("```", "")
+          .trim();
+
+      return jsonDecode(cleaned);
+    } catch (e) {
+      throw Exception("Invalid AI response format");
+    }
   }
 }

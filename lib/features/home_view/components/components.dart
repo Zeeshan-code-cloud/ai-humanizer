@@ -74,7 +74,7 @@ class HistoryCard extends StatelessWidget {
   final String date;
   final VoidCallback onCopy;
   final VoidCallback onDelete;
-  final Color dotColor;
+  final String dotColor;
   const HistoryCard({
     super.key,
     required this.dotColor,
@@ -113,7 +113,7 @@ class HistoryCard extends StatelessWidget {
                 width: 10,
                 height: 10,
                 decoration:  BoxDecoration(
-                  color: dotColor,
+                  color: Color(int.parse(dotColor)),
                   shape: BoxShape.circle,
                 ),
               ),

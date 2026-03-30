@@ -8,65 +8,75 @@ class HumanizedTextResult extends GetView<HumanizedController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 1.w),
-          child: Column(
-            children: [
-              Custom_Appbar(title: "Result"),
-              SizedBox(height: 3.w),
-              Row(
-                children: [
-                  SvgPicture.asset(AppIcons.humanizedIcon),
-                  SizedBox(width: 2.w),
-                  AppText(
-                    "Text Humanized",
+      body: SingleChildScrollView(
+        child: SafeArea(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 1.w),
+            child: Column(
+              children: [
+                Custom_Appbar(title: "Result"),
+                SizedBox(height: 3.w),
+                Row(
+                  children: [
+                    SvgPicture.asset(AppIcons.humanizedIcon),
+                    SizedBox(width: 2.w),
+                    AppText(
+                      "Text Humanized",
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black,
+                    ),
+                  ],
+                ),
+                SizedBox(height: 3.w),
+                buildHumanizeToggle(),
+                SizedBox(height: 3.w),
+                buildHumanizedResultCard(
+                  text: controller.originalText.value ? controller.promptC.text : controller.humanizedResult.value,
+                  onCopy: controller.onCopy,
+                  onShare: controller.onShare,
+                ),
+                SizedBox(height: 3.w),
+              Obx(() {
+                return controller.originalText.value
+                    ? const SizedBox.shrink()
+                    : buildAiScoreCard(
+                  score: controller.score.value,
+                  improvedPercent: controller.improvedPercent.value,
+                );
+              }),
+                SizedBox(height: 4.w),
+                AppButtonWidget(
+                  onPressed: () {
+                    showSaveToDownloadsSheet(context);
+                  },
+                  text: "Save Text",
+                  gradient: AppColors.primaryGradient,
+                  width: 90.w,
+                  height: 13.w,
+                  radius: 15,
+                  textColor: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                ),
+                SizedBox(height: 4.w),
+                Obx((){
+                  return AppButtonWidget(
+                    loader: controller.reHumanizing.value,
+                    text: "Re-Humanized",
+                    width: 90.w,
+                    height: 13.w,
+                    radius: 15,
+                    buttonColor: Colors.transparent,
+                    borderColor: AppColors.textGrey,
+                    textColor: Colors.black38,
                     fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.black,
-                  ),
-                ],
-              ),
-              SizedBox(height: 3.w),
-              buildHumanizeToggle(),
-              SizedBox(height: 3.w),
-              buildHumanizedResultCard(
-                text: controller.humanizedResult.value,
-                onCopy: controller.onCopy,
-                onShare: controller.onShare,
-              ),
-              SizedBox(height: 3.w),
-              buildAiScoreCard(
-                score: controller.score, // 5%
-                improvedPercent: controller.improvedPercent,
-              ),
-              SizedBox(height: 4.w),
-              AppButtonWidget(
-                onPressed: () {
-                  showSaveToDownloadsSheet(context);
-                },
-                text: "Save Text",
-                gradient: AppColors.primaryGradient,
-                width: 90.w,
-                height: 13.w,
-                radius: 15,
-                textColor: Colors.white,
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-              ),
-              SizedBox(height: 4.w),
-              AppButtonWidget(
-                text: "Re-Humanized",
-                width: 90.w,
-                height: 13.w,
-                radius: 15,
-                buttonColor: Colors.transparent,
-                borderColor: AppColors.textGrey,
-                textColor: Colors.black38,
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-              ),
-            ],
+                    fontWeight: FontWeight.w700,
+                  );
+                }
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -178,11 +188,82 @@ class HumanizedTextResult extends GetView<HumanizedController> {
       ),
     );
   }
+  Widget buildHumanizedResultCard({
+    required String text,
+    VoidCallback? onCopy,
+    VoidCallback? onShare,
+  }) {
+    return Obx(() {
+      final text = controller.originalText.value
+          ? controller.promptC.text
+          : controller.humanizedResult.value;
+      return Container(
+        width: double.infinity,
+        margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: controller.originalText.value
+              ? Colors.transparent
+              : const Color(0xFFDDEBE4), // light green bg
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: controller.originalText.value
+                ? Colors.grey.shade400
+                : const Color(0xFF63C7A6), // green border
+            width: 1.2,
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Text Content
+            Text(
+              text,
+              style: const TextStyle(
+                fontSize: 15,
+                height: 1.5,
+                color: Colors.black87,
+              ),
+            ),
 
+            const SizedBox(height: 12),
+
+            // Bottom Actions
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                // Copy Button
+                GestureDetector(
+                  onTap: onCopy,
+                  child: const Icon(
+                    Icons.copy_outlined,
+                    size: 22,
+                    color: Colors.black87,
+                  ),
+                ),
+
+                const SizedBox(width: 12),
+
+                // Share Button
+                GestureDetector(
+                  onTap: onShare,
+                  child: const Icon(
+                    Icons.share_outlined,
+                    size: 22,
+                    color: Colors.black87,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+    });
+  }
   void showSaveToDownloadsSheet(BuildContext context) {
     String selectedFormat = "TXT";
     TextEditingController fileNameController = TextEditingController(
-      text: "You_can_reach",
+      text: "File name",
     );
 
     showModalBottomSheet(
@@ -325,11 +406,15 @@ class HumanizedTextResult extends GetView<HumanizedController> {
                           borderRadius: BorderRadius.circular(25),
                         ),
                         child: MaterialButton(
-                          onPressed: () {
+                          onPressed: ()  async {
                             String fileName = fileNameController.text;
-                            Navigator.pop(context);
-
-                            print("Saved: $fileName.$selectedFormat");
+                            // Navigator.pop(context);
+                            //
+                            // print("Saved: $fileName.$selectedFormat");
+                           await  controller.saveFile(
+                              fileName: fileName,
+                              format: selectedFormat,
+                            );
                           },
                           child: const Text(
                             "Save",
@@ -350,75 +435,7 @@ class HumanizedTextResult extends GetView<HumanizedController> {
     );
   }
 
-  Widget buildHumanizedResultCard({
-    required String text,
-    VoidCallback? onCopy,
-    VoidCallback? onShare,
-  }) {
-    return Obx(() {
-      return Container(
-        width: double.infinity,
-        margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: controller.originalText.value
-              ? Colors.transparent
-              : const Color(0xFFDDEBE4), // light green bg
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: controller.originalText.value
-                ? Colors.grey.shade400
-                : const Color(0xFF63C7A6), // green border
-            width: 1.2,
-          ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Text Content
-            Text(
-              text,
-              style: const TextStyle(
-                fontSize: 15,
-                height: 1.5,
-                color: Colors.black87,
-              ),
-            ),
 
-            const SizedBox(height: 12),
-
-            // Bottom Actions
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                // Copy Button
-                GestureDetector(
-                  onTap: onCopy,
-                  child: const Icon(
-                    Icons.copy_outlined,
-                    size: 22,
-                    color: Colors.black87,
-                  ),
-                ),
-
-                const SizedBox(width: 12),
-
-                // Share Button
-                GestureDetector(
-                  onTap: onShare,
-                  child: const Icon(
-                    Icons.share_outlined,
-                    size: 22,
-                    color: Colors.black87,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      );
-    });
-  }
 
   Widget buildAiScoreCard({
     required double score, // e.g. 0.05 for 5%
